@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Phone, X } from 'lucide-react';
+import { Menu, Phone, ShoppingBag, X } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/products';
+import { useCart } from '@/context/CartContext';
 
 type NavItem = {
   label: string;
@@ -20,6 +21,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const cart = useCart();
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -87,6 +89,19 @@ export default function Navbar() {
                 </Link>
               )
             )}
+            <button
+              type="button"
+              aria-label={`Open cart, ${cart.count} items`}
+              onClick={() => cart.setOpen(true)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-forest/5"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {cart.count > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-white">
+                  {cart.count}
+                </span>
+              )}
+            </button>
             <a
               href={PHONE_TEL}
               className="flex items-center gap-2 rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-terracotta-dark"
@@ -133,6 +148,17 @@ export default function Navbar() {
                   </Link>
                 )
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  cart.setOpen(true);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-forest px-4 py-2.5 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                View Cart {cart.count > 0 && `(${cart.count})`}
+              </button>
               <a
                 href={PHONE_TEL}
                 onClick={() => setOpen(false)}

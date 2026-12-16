@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
+import CartDrawer from '@/components/CartDrawer';
+import { CartProvider } from '@/context/CartContext';
 import Hero from '@/components/Hero';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import WhyChooseUs from '@/components/WhyChooseUs';
@@ -32,6 +34,7 @@ function ScrollAndFocusManager() {
 export default function App() {
   return (
     <BrowserRouter>
+      <CartProvider>
       <ScrollAndFocusManager />
       <Routes>
         <Route
@@ -64,6 +67,8 @@ export default function App() {
           }
         />
       </Routes>
+      <CartDrawer />
+      </CartProvider>
     </BrowserRouter>
   );
 }

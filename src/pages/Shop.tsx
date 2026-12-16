@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle, Plus, ShoppingBag } from 'lucide-react';
 import { PRODUCTS, whatsappOrderLink, type Product } from '@/data/products';
 import ProductModal from '@/components/ProductModal';
+import { useCart } from '@/context/CartContext';
 
 export default function Shop() {
   const [selected, setSelected] = useState<Product | null>(null);
@@ -32,6 +33,7 @@ export default function Shop() {
 }
 
 function ProductCard({ product, onView }: { product: Product; onView: () => void }) {
+  const cart = useCart();
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-ivory shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
       <div className={`relative h-44 bg-gradient-to-br ${product.cardClass}`}>
@@ -58,14 +60,25 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
         <p className="mt-2 flex-1 text-sm leading-[150%] text-forest/70">{product.short}</p>
         <p className="mt-3 text-sm font-medium text-turmeric-dark">Price to be updated</p>
         <div className="mt-5 flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={onView}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
-          >
-            View Details
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={onView}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            >
+              View Details
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={`Add ${product.name} to cart`}
+              onClick={() => cart.add(product.slug)}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-forest-dark"
+            >
+              <Plus className="h-4 w-4" />
+              <ShoppingBag className="h-4 w-4" />
+            </button>
+          </div>
           <a
             href={whatsappOrderLink(product.name)}
             target="_blank"
