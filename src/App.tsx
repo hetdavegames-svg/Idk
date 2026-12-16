@@ -1,0 +1,69 @@
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import FeaturedProducts from '@/components/FeaturedProducts';
+import WhyChooseUs from '@/components/WhyChooseUs';
+import DeliveryInfo from '@/components/DeliveryInfo';
+import FAQ from '@/components/FAQ';
+import ContactCTA from '@/components/ContactCTA';
+import Footer from '@/components/Footer';
+import Shop from '@/pages/Shop';
+import type { LocationState } from '@/types/navigation';
+
+function ScrollAndFocusManager() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const state = location.state as LocationState | null;
+    const targetId = state?.scrollTo ?? (location.hash ? location.hash.slice(1) : null);
+    if (targetId) {
+      const timer = setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash, location.state]);
+
+  return null;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollAndFocusManager />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <div className="min-h-screen bg-ivory font-sans">
+              <Navbar />
+              <main>
+                <Hero />
+                <FeaturedProducts />
+                <WhyChooseUs />
+                <DeliveryInfo />
+                <FAQ />
+                <ContactCTA />
+              </main>
+              <Footer />
+            </div>
+          }
+        />
+        <Route
+          path="/shop"
+          element={
+            <div className="min-h-screen bg-ivory font-sans">
+              <Navbar />
+              <main>
+                <Shop />
+              </main>
+              <Footer />
+            </div>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
