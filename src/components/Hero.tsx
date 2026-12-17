@@ -19,10 +19,6 @@ export default function Hero() {
           ઘરનો સ્વાદ, હવે તમારા ઘરે.
         </h1>
 
-        <p className="font-gujarati-sans mt-5 max-w-2xl text-base leading-[150%] text-forest/75 sm:text-lg md:text-xl">
-          પરંપરાગત ગુજરાતી સ્વાદની ઘરેલું તૈયારીઓ, તમારા પરિવાર માટે.
-        </p>
-
         <p className="mt-3 max-w-2xl text-sm leading-[150%] text-forest/60 sm:text-base">
           Authentic homemade Gujarati snacks, made in Nadiad, delivered to your home.
         </p>

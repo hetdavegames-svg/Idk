@@ -44,12 +44,12 @@ export default function CartDrawer() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
-          subject: 'New order - Tulsi Gruh Udhyog',
-          from_name: 'Tulsi Gruh Udhyog Website',
+          subject: 'New order - Tulsis Home Kitchen',
+          from_name: 'Tulsis Home Kitchen Website',
           name: name.trim(),
           phone: phone.trim(),
           address: address.trim(),
-          order: items.map((i) => `${productName(i.slug)} x ${i.qty}`).join(', '),
+          order: items.map((i) => `${productName(i.slug)} (${i.weight}) x ${i.qty}`).join(', '),
           payment: 'Cash on Delivery',
         }),
       });
@@ -100,18 +100,20 @@ export default function CartDrawer() {
             <ul className="space-y-3">
               {items.map((item) => (
                 <li
-                  key={item.slug}
+                  key={`${item.slug}-${item.weight}`}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-ivory px-4 py-3"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-forest">{productName(item.slug)}</p>
-                    <p className="text-xs text-turmeric-dark">Price to be updated</p>
+                    <p className="text-xs text-turmeric-dark">
+                      {item.weight} · Price to be updated
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
-                      onClick={() => remove(item.slug)}
+                      onClick={() => remove(item.slug, item.weight)}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"
                     >
                       <Minus className="h-3.5 w-3.5" />
@@ -120,7 +122,7 @@ export default function CartDrawer() {
                     <button
                       type="button"
                       aria-label="Increase quantity"
-                      onClick={() => add(item.slug)}
+                      onClick={() => add(item.slug, item.weight)}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -129,7 +131,7 @@ export default function CartDrawer() {
                       type="button"
                       aria-label="Remove item"
                       onClick={() => {
-                        for (let n = 0; n < item.qty; n++) remove(item.slug);
+                        for (let n = 0; n < item.qty; n++) remove(item.slug, item.weight);
                       }}
                       className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta hover:bg-terracotta/10"
                     >
@@ -209,4 +211,3 @@ export default function CartDrawer() {
     </div>
   );
 }
-

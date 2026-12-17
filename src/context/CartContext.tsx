@@ -1,15 +1,15 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { PRODUCTS } from '@/data/products';
+import { PRODUCTS, type Weight } from '@/data/products';
 
-export type CartItem = { slug: string; qty: number };
+export type CartItem = { slug: string; weight: Weight; qty: number };
 
 type CartContextValue = {
   items: CartItem[];
   count: number;
   isOpen: boolean;
   setOpen: (v: boolean) => void;
-  add: (slug: string) => void;
-  remove: (slug: string) => void;
+  add: (slug: string, weight: Weight) => void;
+  remove: (slug: string, weight: Weight) => void;
   clear: () => void;
 };
 
@@ -25,17 +25,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count: items.reduce((sum, i) => sum + i.qty, 0),
       isOpen,
       setOpen,
-      add: (slug) =>
+      add: (slug, weight) =>
         setItems((prev) => {
-          const found = prev.find((i) => i.slug === slug);
+          const found = prev.find((i) => i.slug === slug && i.weight === weight);
           return found
-            ? prev.map((i) => (i.slug === slug ? { ...i, qty: i.qty + 1 } : i))
-            : [...prev, { slug, qty: 1 }];
+            ? prev.map((i) =>
+                i.slug === slug && i.weight === weight ? { ...i, qty: i.qty + 1 } : i
+              )
+            : [...prev, { slug, weight, qty: 1 }];
         }),
-      remove: (slug) =>
+      remove: (slug, weight) =>
         setItems((prev) =>
           prev
-            .map((i) => (i.slug === slug ? { ...i, qty: i.qty - 1 } : i))
+            .map((i) =>
+              i.slug === slug && i.weight === weight ? { ...i, qty: i.qty - 1 } : i
+            )
             .filter((i) => i.qty > 0)
         ),
       clear: () => setItems([]),

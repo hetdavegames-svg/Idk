@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Phone, ShoppingBag, X } from 'lucide-react';
+import { Home, Menu, MessageCircle, Phone, ShoppingBag, Store, X } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/products';
 import { useCart } from '@/context/CartContext';
+import Logo from '@/components/Logo';
 
 type NavItem = {
   label: string;
@@ -51,87 +52,31 @@ export default function Navbar() {
   const isHashItem = (item: NavItem) => Boolean(item.hash);
 
   return (
-    <header className="sticky top-0 z-50">
-      <div className="bg-forest text-white">
-        <p className="mx-auto max-w-6xl px-4 py-2 text-center text-[11px] font-medium tracking-[0.18em] uppercase sm:text-xs">
-          Free home delivery in Nadiad city only.
-        </p>
-      </div>
-
-      <nav className="border-b border-forest/10 bg-ivory/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="font-serif text-lg font-semibold tracking-wide text-forest sm:text-xl">
-            TULSI GRUH UDHYOG
-          </Link>
-
-          <div className="hidden items-center gap-8 md:flex">
-            {NAV_LINKS.map((link) =>
-              isHashItem(link) ? (
-                <button
-                  key={link.label}
-                  type="button"
-                  onClick={() => goToSection(link)}
-                  className="relative cursor-pointer text-sm font-medium text-forest/80 transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-turmeric after:transition-all hover:text-forest hover:after:w-full"
-                >
-                  {link.label}
-                </button>
-              ) : (
-                <Link
-                  key={link.label}
-                  to={link.to}
-                  className={`relative text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-turmeric after:transition-all hover:after:w-full ${
-                    location.pathname === link.to
-                      ? 'text-forest after:w-full'
-                      : 'text-forest/80 hover:text-forest hover:after:w-full'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              )
-            )}
-            <button
-              type="button"
-              aria-label={`Open cart, ${cart.count} items`}
-              onClick={() => cart.setOpen(true)}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-forest/5"
-            >
-              <ShoppingBag className="h-5 w-5" />
-              {cart.count > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-white">
-                  {cart.count}
-                </span>
-              )}
-            </button>
-            <a
-              href={PHONE_TEL}
-              className="flex items-center gap-2 rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-terracotta-dark"
-            >
-              <Phone className="h-4 w-4" />
-              <span>{PHONE_DISPLAY}</span>
-            </a>
-          </div>
-
-          <button
-            type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-forest transition-colors hover:bg-forest/5 md:hidden"
-          >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+    <>
+      <header className="sticky top-0 z-50">
+        <div className="bg-forest text-white">
+          <p className="mx-auto max-w-6xl px-4 py-2 text-center text-[11px] font-medium tracking-[0.18em] uppercase sm:text-xs">
+            Free home delivery in Nadiad city only.
+          </p>
         </div>
 
-        {open && (
-          <div className="border-t border-forest/10 bg-ivory md:hidden">
-            <div className="space-y-1 px-4 py-4">
+        <nav className="border-b border-forest/10 bg-ivory/95 backdrop-blur-sm">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+            <Link to="/" className="flex items-center gap-2.5">
+              <Logo className="h-10 w-10" />
+              <span className="font-serif text-lg font-semibold tracking-wide text-forest sm:text-xl">
+                TULSI'S HOME KITCHEN
+              </span>
+            </Link>
+
+            <div className="hidden items-center gap-8 md:flex">
               {NAV_LINKS.map((link) =>
                 isHashItem(link) ? (
                   <button
                     key={link.label}
                     type="button"
                     onClick={() => goToSection(link)}
-                    className="block w-full rounded-lg px-3 py-2.5 text-left text-base font-medium text-forest/85 transition-colors hover:bg-forest/5 hover:text-forest"
+                    className="relative cursor-pointer text-sm font-medium text-forest/80 transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-turmeric after:transition-all hover:text-forest hover:after:w-full"
                   >
                     {link.label}
                   </button>
@@ -139,9 +84,10 @@ export default function Navbar() {
                   <Link
                     key={link.label}
                     to={link.to}
-                    onClick={() => setOpen(false)}
-                    className={`block rounded-lg px-3 py-2.5 text-base font-medium transition-colors hover:bg-forest/5 ${
-                      location.pathname === link.to ? 'text-forest' : 'text-forest/85 hover:text-forest'
+                    className={`relative text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-turmeric after:transition-all hover:after:w-full ${
+                      location.pathname === link.to
+                        ? 'text-forest after:w-full'
+                        : 'text-forest/80 hover:text-forest hover:after:w-full'
                     }`}
                   >
                     {link.label}
@@ -150,27 +96,160 @@ export default function Navbar() {
               )}
               <button
                 type="button"
-                onClick={() => {
-                  setOpen(false);
-                  cart.setOpen(true);
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-forest px-4 py-2.5 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+                aria-label={`Open cart, ${cart.count} items`}
+                onClick={() => cart.setOpen(true)}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-forest/5"
               >
-                <ShoppingBag className="h-4 w-4" />
-                View Cart {cart.count > 0 && `(${cart.count})`}
+                <ShoppingBag className="h-5 w-5" />
+                {cart.count > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-white">
+                    {cart.count}
+                  </span>
+                )}
               </button>
               <a
                 href={PHONE_TEL}
-                onClick={() => setOpen(false)}
-                className="mt-2 flex items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-semibold text-white"
+                className="flex items-center gap-2 rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-terracotta-dark"
               >
                 <Phone className="h-4 w-4" />
-                <span>Call {PHONE_DISPLAY}</span>
+                <span>{PHONE_DISPLAY}</span>
               </a>
             </div>
+
+            <div className="flex items-center gap-1 md:hidden">
+              <button
+                type="button"
+                aria-label={`Open cart, ${cart.count} items`}
+                onClick={() => cart.setOpen(true)}
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg text-forest transition-colors hover:bg-forest/5"
+              >
+                <ShoppingBag className="h-5 w-5" />
+                {cart.count > 0 && (
+                  <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-terracotta text-[9px] font-bold text-white">
+                    {cart.count}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                aria-label={open ? 'Close menu' : 'Open menu'}
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-forest transition-colors hover:bg-forest/5"
+              >
+                {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
           </div>
-        )}
-      </nav>
-    </header>
+
+          {open && (
+            <div className="border-t border-forest/10 bg-ivory md:hidden">
+              <div className="space-y-1 px-4 py-4 pb-24">
+                {NAV_LINKS.map((link) =>
+                  isHashItem(link) ? (
+                    <button
+                      key={link.label}
+                      type="button"
+                      onClick={() => goToSection(link)}
+                      className="block w-full rounded-lg px-3 py-2.5 text-left text-base font-medium text-forest/85 transition-colors hover:bg-forest/5 hover:text-forest"
+                    >
+                      {link.label}
+                    </button>
+                  ) : (
+                    <Link
+                      key={link.label}
+                      to={link.to}
+                      onClick={() => setOpen(false)}
+                      className={`block rounded-lg px-3 py-2.5 text-base font-medium transition-colors hover:bg-forest/5 ${
+                        location.pathname === link.to ? 'text-forest' : 'text-forest/85 hover:text-forest'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                )}
+                <a
+                  href={PHONE_TEL}
+                  onClick={() => setOpen(false)}
+                  className="mt-2 flex items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                  <Phone className="h-4 w-4" />
+                  <span>Call {PHONE_DISPLAY}</span>
+                </a>
+              </div>
+            </div>
+          )}
+        </nav>
+      </header>
+
+      <BottomTabBar />
+    </>
+  );
+}
+
+function BottomTabBar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const cart = useCart();
+
+  const tabs: { label: string; icon: typeof Home; active: boolean; onClick: () => void }[] = [
+    {
+      label: 'Home',
+      icon: Home,
+      active: location.pathname === '/',
+      onClick: () => {
+        navigate('/');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+    },
+    {
+      label: 'Shop',
+      icon: Store,
+      active: location.pathname === '/shop',
+      onClick: () => navigate('/shop'),
+    },
+    {
+      label: 'Cart',
+      icon: ShoppingBag,
+      active: false,
+      onClick: () => cart.setOpen(true),
+    },
+    {
+      label: 'Contact',
+      icon: MessageCircle,
+      active: false,
+      onClick: () => {
+        if (location.pathname !== '/') {
+          navigate('/', { state: { scrollTo: 'contact' } });
+        } else {
+          document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      },
+    },
+  ];
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-forest/10 bg-ivory/97 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(26,77,46,0.08)] backdrop-blur-sm md:hidden">
+      <div className="grid grid-cols-4">
+        {tabs.map((tab) => (
+          <button
+            key={tab.label}
+            type="button"
+            onClick={tab.onClick}
+            className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
+              tab.active ? 'text-forest' : 'text-forest/55'
+            }`}
+          >
+            <tab.icon className="h-5 w-5" />
+            {tab.label === 'Cart' && cart.count > 0 && (
+              <span className="absolute top-1 right-1/4 flex h-4 w-4 items-center justify-center rounded-full bg-terracotta text-[9px] font-bold text-white">
+                {cart.count}
+              </span>
+            )}
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
