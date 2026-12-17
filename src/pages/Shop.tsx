@@ -1,3 +1,4 @@
+import { priceFor, isInStock } from '@/data/liveProducts';
 import { useEffect, useState } from 'react';
 import NotifyMe from '@/components/NotifyMe';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -92,7 +93,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
           </div>
         </div>
 
-        <p className="mt-3 text-xl font-extrabold tracking-tight text-forest">₹{product.slug === 'sabudana-chakri' ? (weight === '1kg' ? 280 : weight === '500g' ? 140 : 70) : (weight === '1kg' ? 400 : weight === '500g' ? 200 : 100)} for {weight}</p>
+        <p className="mt-3 text-xl font-extrabold tracking-tight text-forest">₹{priceFor(product.slug, weight)} for {weight}</p>
 
         <div className="mt-5 flex flex-col gap-2.5">
           <div className="flex gap-2.5">
@@ -104,7 +105,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
               View Details
               <ArrowRight className="h-4 w-4" />
             </button>
-            {product.slug === 'sabudana-chakri' ? <NotifyMe productName={product.name} /> : (<button
+            {!isInStock(product.slug) ? <NotifyMe productName={product.name} /> : (<button
               type="button"
               aria-label={`Add ${product.name} (${weight}) to cart`}
               onClick={() => cart.add(product.slug, weight)}
@@ -114,7 +115,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
               <ShoppingBag className="h-4 w-4" />
             </button>)}
           </div>
-          {product.slug !== 'sabudana-chakri' && (<a
+          {isInStock(product.slug) && (<a
             href={whatsappOrderLink(product.name, weight)}
             target="_blank"
             rel="noopener noreferrer"

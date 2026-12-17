@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
-const ITEMS = [
-  { slug: 'potato-chips', name: 'Potato Chips', img: '/images/chips.jpeg', prices: { '250g': 100, '500g': 200, '1kg': 400 }, stock: true },
-  { slug: 'potato-katri', name: 'Potato Katri', img: '/images/katri.jpeg', prices: { '250g': 100, '500g': 200, '1kg': 400 }, stock: true },
-  { slug: 'sabudana-chakri', name: 'Sabudana Chakri', img: '/images/chakri.jpeg', prices: { '250g': 70, '500g': 140, '1kg': 280 }, stock: false },
-] as const;
+import { PRODUCTS } from '@/data/products';
+import { priceFor, isInStock } from '@/data/liveProducts';
+const ITEMS = PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, img: p.image, prices: { '250g': priceFor(p.slug, '250g'), '500g': priceFor(p.slug, '500g'), '1kg': priceFor(p.slug, '1kg') }, stock: isInStock(p.slug) }));
 type W = '250g' | '500g' | '1kg';
 export default function InteractiveHome() {
   const cart = useCart();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [slide, setSlide] = useState(50);
-  const [sel, setSel] = useState<Record<string, { w: W; qty: number }>>({ 'potato-chips': { w: '500g', qty: 0 }, 'potato-katri': { w: '500g', qty: 0 }, 'sabudana-chakri': { w: '500g', qty: 0 } });
+  const [sel, setSel] = useState<Record<string, { w: W; qty: number }>>(() => Object.fromEntries(ITEMS.map((i) => [i.slug, { w: '500g' as W, qty: 0 }])));
   const [added, setAdded] = useState(false);
-  const total = ITEMS.reduce((sum, i) => sum + i.prices[sel[i.slug].w] * sel[i.slug].qty, 0);
+  const total = ITEMS.reduce((sum, i) => sum + i.prices[(sel[i.slug] ?? { w: '500g' as W, qty: 0 }).w] * (sel[i.slug] ?? { w: '500g' as W, qty: 0 }).qty, 0);
   function move(e: React.MouseEvent | React.TouchEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const cx = 'touches' in e ? e.touches[0].clientX : e.clientX;
@@ -20,7 +18,7 @@ export default function InteractiveHome() {
     setTilt({ x: ((cx - r.left) / r.width - 0.5) * 2, y: ((cy - r.top) / r.height - 0.5) * 2 });
   }
   function addCombo() {
-    ITEMS.forEach((i) => { for (let n = 0; n < sel[i.slug].qty; n++) cart.add(i.slug, sel[i.slug].w); });
+    ITEMS.forEach((i) => { for (let n = 0; n < (sel[i.slug] ?? { w: '500g' as W, qty: 0 }).qty; n++) cart.add(i.slug, (sel[i.slug] ?? { w: '500g' as W, qty: 0 }).w); });
     setAdded(true); window.setTimeout(() => setAdded(false), 2500);
   }
   return (
@@ -42,15 +40,15 @@ export default function InteractiveHome() {
           {ITEMS.map((i) => (
             <div key={i.slug} className="flex flex-wrap items-center gap-3 rounded-3xl bg-white p-3 shadow">
               <img src={i.img} alt={i.name} className="h-16 w-16 rounded-2xl object-cover" />
-              <div className="min-w-28 flex-1"><p className="font-bold text-forest">{i.name}</p><p className="text-sm font-black text-terracotta">₹{i.prices[sel[i.slug].w]} for {sel[i.slug].w}</p></div>
+              <div className="min-w-28 flex-1"><p className="font-bold text-forest">{i.name}</p><p className="text-sm font-black text-terracotta">₹{i.prices[(sel[i.slug] ?? { w: '500g' as W, qty: 0 }).w]} for {(sel[i.slug] ?? { w: '500g' as W, qty: 0 }).w}</p></div>
               {i.stock ? (<>
-                <select value={sel[i.slug].w} onChange={(e) => setSel({ ...sel, [i.slug]: { ...sel[i.slug], w: e.target.value as W } })} className="rounded-full border border-forest/20 px-3 py-2 text-sm font-semibold">
+                <select value={(sel[i.slug] ?? { w: '500g' as W, qty: 0 }).w} onChange={(e) => setSel({ ...sel, [i.slug]: { ...sel[i.slug], w: e.target.value as W } })} className="rounded-full border border-forest/20 px-3 py-2 text-sm font-semibold">
                   <option>250g</option><option>500g</option><option>1kg</option>
                 </select>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => setSel({ ...sel, [i.slug]: { ...sel[i.slug], qty: Math.max(0, sel[i.slug].qty - 1) } })} className="h-9 w-9 rounded-full bg-forest font-black text-white">-</button>
-                  <span className="w-6 text-center font-black">{sel[i.slug].qty}</span>
-                  <button onClick={() => setSel({ ...sel, [i.slug]: { ...sel[i.slug], qty: sel[i.slug].qty + 1 } })} className="h-9 w-9 rounded-full bg-terracotta font-black text-white">+</button>
+                  <button onClick={() => setSel({ ...sel, [i.slug]: { ...sel[i.slug], qty: Math.max(0, (sel[i.slug] ?? { w: '500g' as W, qty: 0 }).qty - 1) } })} className="h-9 w-9 rounded-full bg-forest font-black text-white">-</button>
+                  <span className="w-6 text-center font-black">{(sel[i.slug] ?? { w: '500g' as W, qty: 0 }).qty}</span>
+                  <button onClick={() => setSel({ ...sel, [i.slug]: { ...sel[i.slug], qty: (sel[i.slug] ?? { w: '500g' as W, qty: 0 }).qty + 1 } })} className="h-9 w-9 rounded-full bg-terracotta font-black text-white">+</button>
                 </div></>) : <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-800">Out of Stock</span>}
             </div>
           ))}

@@ -13,6 +13,7 @@ import FAQ from '@/components/FAQ';
 import ContactCTA from '@/components/ContactCTA';
 import Footer from '@/components/Footer';
 import Shop from '@/pages/Shop';
+import Admin from '@/pages/Admin';
 import type { LocationState } from '@/types/navigation';
 
 function ScrollAndFocusManager() {
@@ -69,6 +70,7 @@ export default function App() {
             </div>
           }
         />
+        <Route path="/admin" element={<div className="min-h-screen bg-ivory font-sans"><Admin /></div>} />
         <Route path="*" element={<NotFound />} />
         </Routes>
       <CartDrawer />
