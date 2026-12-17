@@ -20,7 +20,7 @@ export const PRODUCTS: Product[] = [
     short: 'Crispy, thin-cut potato chips. Fry at home in 2-3 minutes.',
     badge: 'Bestseller',
     image:
-      'https://images.pexels.com/photos/12118917/pexels-photo-12118917.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      '/images/chips.jpeg',
     imageAlt: 'A wooden bowl of crispy potato chips',
     detail:
       'Thin-cut potato chips prepared at home and sent to you uncooked, so they reach your table hot and crispy straight from your own kadhai.',
@@ -32,7 +32,7 @@ export const PRODUCTS: Product[] = [
     short: 'Traditional thin potato slices, perfect with tea. Fry at home.',
     badge: 'Traditional',
     image:
-      'https://images.pexels.com/photos/20220705/pexels-photo-20220705.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      '/images/katri.jpeg',
     imageAlt: 'Golden fried potato katri served on a plate',
     detail:
       'Traditional thin potato slices made the Gujarati way — crisp outside, soft inside. The perfect companion for your evening tea.',
@@ -44,7 +44,7 @@ export const PRODUCTS: Product[] = [
     short: 'Light, crunchy sabudana chakri. Fry at home.',
     badge: 'Fasting Special',
     image:
-      'https://images.pexels.com/photos/34739831/pexels-photo-34739831.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      '/images/chakri.jpeg',
     imageAlt: 'Crispy sabudana chakri stacked on a plate',
     detail:
       'Light, crunchy sabudana chakri, hand-rolled and dried at home. A favourite during fasting days and with evening tea alike.',

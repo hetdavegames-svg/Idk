@@ -1,4 +1,6 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import InteractiveHome from '@/components/InteractiveHome';
+import NotFound from '@/pages/NotFound';
 import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import CartDrawer from '@/components/CartDrawer';
@@ -44,7 +46,8 @@ export default function App() {
               <Navbar />
               <main>
                 <Hero />
-                <FeaturedProducts />
+                <InteractiveHome />
+      <FeaturedProducts />
                 <WhyChooseUs />
                 <DeliveryInfo />
                 <FAQ />
@@ -66,7 +69,8 @@ export default function App() {
             </div>
           }
         />
-      </Routes>
+        <Route path="*" element={<NotFound />} />
+        </Routes>
       <CartDrawer />
       </CartProvider>
     </BrowserRouter>

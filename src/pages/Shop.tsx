@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import NotifyMe from '@/components/NotifyMe';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowRight, MessageCircle, Plus, ShoppingBag } from 'lucide-react';
 import {
@@ -33,7 +34,7 @@ export default function Shop() {
             Our Homemade Specials
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-[150%] text-forest/70 sm:text-base">
-            Sold uncooked. Fry at home. Free home delivery in Nadiad city only.
+            Sold uncooked. Fry at home. Free delivery in hot areas of Nadiad - Vaniawad, Santram and Kishan Samosa Lane.
           </p>
         </div>
 
@@ -91,7 +92,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
           </div>
         </div>
 
-        <p className="mt-3 text-sm font-medium text-turmeric-dark">Price to be updated</p>
+        <p className="mt-3 text-xl font-extrabold tracking-tight text-forest">₹{product.slug === 'sabudana-chakri' ? (weight === '1kg' ? 280 : weight === '500g' ? 140 : 70) : (weight === '1kg' ? 400 : weight === '500g' ? 200 : 100)} for {weight}</p>
 
         <div className="mt-5 flex flex-col gap-2.5">
           <div className="flex gap-2.5">
@@ -103,7 +104,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
               View Details
               <ArrowRight className="h-4 w-4" />
             </button>
-            <button
+            {product.slug === 'sabudana-chakri' ? <NotifyMe productName={product.name} /> : (<button
               type="button"
               aria-label={`Add ${product.name} (${weight}) to cart`}
               onClick={() => cart.add(product.slug, weight)}
@@ -111,9 +112,9 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
             >
               <Plus className="h-4 w-4" />
               <ShoppingBag className="h-4 w-4" />
-            </button>
+            </button>)}
           </div>
-          <a
+          {product.slug !== 'sabudana-chakri' && (<a
             href={whatsappOrderLink(product.name, weight)}
             target="_blank"
             rel="noopener noreferrer"
@@ -121,7 +122,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
           >
             <MessageCircle className="h-4 w-4" />
             Order on WhatsApp
-          </a>
+          </a>)}
         </div>
       </div>
     </article>

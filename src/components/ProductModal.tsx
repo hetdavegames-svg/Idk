@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import NotifyMe from '@/components/NotifyMe';
 import { ArrowRight, Plus, ShoppingBag, X } from 'lucide-react';
 import { WEIGHTS, whatsappOrderLink, type Product, type Weight } from '@/data/products';
 import { useCart } from '@/context/CartContext';
@@ -82,10 +83,10 @@ export default function ProductModal({ product, onClose }: Props) {
             </div>
           </div>
 
-          <p className="mt-5 text-sm font-medium text-turmeric-dark">Price to be updated</p>
+          <p className="mt-5 text-sm font-medium text-turmeric-dark">₹{product.slug === 'sabudana-chakri' ? (weight === '1kg' ? 280 : weight === '500g' ? 140 : 70) : (weight === '1kg' ? 400 : weight === '500g' ? 200 : 100)} for {weight}</p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button
+            {product.slug === 'sabudana-chakri' ? <NotifyMe productName={product.name} /> : (<button
               type="button"
               onClick={() => {
                 cart.add(product.slug, weight);
@@ -96,15 +97,15 @@ export default function ProductModal({ product, onClose }: Props) {
             >
               <Plus className="h-4 w-4" />
               Add {weight} to Cart
-            </button>
-            <a
+            </button>)}
+            {product.slug !== 'sabudana-chakri' && (<a
               href={whatsappOrderLink(product.name, weight)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
             >
               Order on WhatsApp
-            </a>
+            </a>)}
           </div>
           <a
             href="tel:+919427082805"

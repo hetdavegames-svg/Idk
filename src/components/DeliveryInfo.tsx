@@ -14,7 +14,7 @@ export default function DeliveryInfo() {
               નડિયાદ શહેરમાં જ મફત હોમ ડિલિવરી.
             </p>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-[150%] text-forest/70 sm:text-base">
-              Free home delivery in Nadiad city only. Outside Nadiad — paid delivery, call{' '}
+              Free delivery in hot areas of Nadiad - Vaniawad, Santram and Kishan Samosa Lane. Outside Nadiad — paid delivery, call{' '}
               <a href="tel:+919427082805" className="font-semibold text-terracotta underline underline-offset-2 hover:text-terracotta-dark">
                 +91 94270 82805
               </a>{' '}

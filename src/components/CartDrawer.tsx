@@ -5,13 +5,73 @@ import { productName, useCart } from '@/context/CartContext';
 // Replace with the Web3Forms access key created for hetdavegames@gmail.com
 const WEB3FORMS_ACCESS_KEY = '03f21a8f-829b-4704-a9a7-0a9e9e2f3cec';
 
-type Errors = { phone?: string; address?: string };
+type Errors = { phone?: string; address?: string; pincode?: string };
 
 export default function CartDrawer() {
   const { items, isOpen, setOpen, add, remove, clear, count } = useCart();
   const [name, setName] = useState('');
+  const [giftReceipt, setGiftReceipt] = useState<'none' | 'digital' | 'physical'>('none');
+  const [giftEmail, setGiftEmail] = useState('');
+  const [checkoutEmail, setCheckoutEmail] = useState('');
+  useEffect(() => {
+    const btn = Array.from(document.querySelectorAll('button')).find((b) => /Place Order|Confirm Order|Complete Order/.test(b.textContent || ''));
+    if (!btn) return;
+    const handler = (e: Event) => {
+      const nameLabel = Array.from(document.querySelectorAll('label')).find((l) => (l.textContent || '').trim().startsWith('Name'));
+      const nameField = (nameLabel?.parentElement?.querySelector('input') || Array.from(document.querySelectorAll('input')).find((f) => /name/i.test(f.placeholder || ''))) as HTMLInputElement | undefined;
+      if (nameField && !nameField.value.trim()) { e.preventDefault(); e.stopPropagation(); alert('Name is compulsory. Please enter your name.'); nameField.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkoutEmail.trim())) { e.preventDefault(); e.stopPropagation(); alert('Email is compulsory. Please enter your email address.'); document.querySelector<HTMLInputElement>('input[type="email"]')?.focus(); return; }
+      const now = new Date();
+      const date = now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+      const code = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const orderId = 'THK-' + date + '-' + code;
+      (window as any).__orderId = orderId;
+      const box = document.getElementById('order-id-display');
+      if (box) box.textContent = 'Your Order ID: ' + orderId;
+      const fields = Array.from(document.querySelectorAll('input, textarea')) as (HTMLInputElement | HTMLTextAreaElement)[];
+      const find = (words: string[]) => fields.find((f) => words.some((w) => ((f.getAttribute('placeholder') || '') + ' ' + (f.getAttribute('name') || '')).toLowerCase().includes(w)))?.value || '';
+      const text = document.body.innerText;
+      const start = text.indexOf('Your Cart');
+      const end = text.indexOf('Packed in transparent');
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      const items: string[] = [];
+      lines.forEach((l, i) => { if (/^(250g|500g|1kg) x[0-9]+ =/.test(l)) items.push((lines[i - 1] || '') + '\n' + l); });
+      const details = items.join('\n\n') || 'Order items';
+      const lineVal = (label: string) => { const i = lines.lastIndexOf(label); return i >= 0 ? (lines[i + 1] || '') : ''; };
+      
+      fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: 'service_xm8l3uq',
+          template_id: 'template_2vm29le',
+          user_id: 'EpLukE1jLuOhArDmk',
+          template_params: {
+            to_email: checkoutEmail.trim(),
+            customer_name: find(['name']) || 'Customer',
+            order_id: orderId,
+            order_details: details,
+            subtotal: lineVal('Subtotal').replace(/[^0-9]/g, ''),
+            delivery: lineVal('Delivery'),
+            total: lineVal('Total (Cash on Delivery)').replace(/[^0-9]/g, ''),
+            receipt_type: giftReceipt === 'physical' ? 'Physical (Free)' : giftReceipt === 'digital' ? 'Digital (Free)' : 'No receipt',
+            address: find(['address', 'area', 'landmark']),
+            phone: find(['phone', 'mobile', 'number']),
+          },
+        }),
+      }).catch(() => {});
+    };
+    btn.addEventListener('click', handler, true);
+    return () => btn.removeEventListener('click', handler, true);
+  }, [checkoutEmail, giftReceipt]);
+
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [pincode, setPincode] = useState('');
+  const deliveryCharge = pincode.trim().length === 6 && !['387001','387002'].includes(pincode.trim()) ? 70 : 0;
+  const PRICE: Record<string, Record<string, number>> = { 'potato-chips': {'250g':100,'500g':200,'1kg':400}, 'potato-katri': {'250g':100,'500g':200,'1kg':400}, 'sabudana-chakri': {'250g':70,'500g':140,'1kg':280} };
+  const subtotal = items.reduce((sum, i) => sum + (PRICE[i.slug]?.[i.weight] ?? 0) * i.qty, 0);
+  const total = subtotal + deliveryCharge;
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
@@ -30,6 +90,7 @@ export default function CartDrawer() {
     const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
     if (!/^[6-9]\d{9}$/.test(local)) e.phone = 'Enter a valid 10-digit Indian mobile number.';
     if (address.trim().length < 10) e.address = 'Please enter your full delivery address.';
+    if (!/^[0-9]{6}$/.test(pincode.trim())) e.pincode = 'Enter 6-digit pincode.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -42,13 +103,17 @@ export default function CartDrawer() {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
+        body: JSON.stringify({ 
+          access_key: WEB3FORMS_ACCESS_KEY, order_id: (window as any).__orderId || '',  receipt_type: giftReceipt === 'physical' ? 'Physical (Free)' : giftReceipt === 'digital' ? 'Digital (Free)' : 'No receipt', receipt_email: giftReceipt === 'digital' ? checkoutEmail : '', customer_email: checkoutEmail, 
           subject: 'New order - Tulsis Home Kitchen',
           from_name: 'Tulsis Home Kitchen Website',
           name: name.trim(),
           phone: phone.trim(),
           address: address.trim(),
+            pincode: pincode.trim(),
+            delivery_charge: deliveryCharge === 0 ? 'Free' : '₹70',
+            subtotal: 'Rs ' + subtotal,
+            total: 'Rs ' + total,
           order: items.map((i) => `${productName(i.slug)} (${i.weight}) x ${i.qty}`).join(', '),
           payment: 'Cash on Delivery',
         }),
@@ -83,13 +148,14 @@ export default function CartDrawer() {
             <X className="h-5 w-5" />
           </button>
         </div>
+      <button type="button" onClick={() => { setOpen(false); window.location.href = '/'; }} className="mx-4 mt-3 block w-[calc(100%-2rem)] rounded-full bg-forest px-5 py-2.5 text-center text-sm font-bold text-white">Return to Home</button>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {status === 'success' ? (
             <div className="mt-10 text-center">
               <p className="font-serif text-xl font-semibold text-forest">Order received!</p>
               <p className="mt-2 text-sm text-forest/70">
-                We will call you shortly on your phone number to confirm. Payment: Cash on Delivery.
+                We will call you shortly on your phone number to confirm. Payment: Cash on Delivery.</p><p ref={(el) => { if (el && !el.dataset.started) { el.dataset.started = '1'; let n = 3; el.textContent = 'Redirecting in ' + n + '...'; const t = window.setInterval(() => { n -= 1; if (n <= 0) { window.clearInterval(t); window.location.href = '/'; } else { el.textContent = 'Redirecting in ' + n + '...'; } }, 1000); } }} className="mt-4 text-sm font-semibold text-forest">Redirecting in 3...</p><p className="hidden">
               </p>
             </div>
           ) : items.length === 0 ? (
@@ -98,56 +164,30 @@ export default function CartDrawer() {
             </p>
           ) : (
             <ul className="space-y-3">
-              {items.map((item) => (
-                <li
-                  key={`${item.slug}-${item.weight}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-ivory px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-forest">{productName(item.slug)}</p>
-                    <p className="text-xs text-turmeric-dark">
-                      {item.weight} · Price to be updated
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Decrease quantity"
-                      onClick={() => remove(item.slug, item.weight)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="w-5 text-center text-sm font-semibold text-forest">{item.qty}</span>
-                    <button
-                      type="button"
-                      aria-label="Increase quantity"
-                      onClick={() => add(item.slug, item.weight)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Remove item"
-                      onClick={() => {
-                        for (let n = 0; n < item.qty; n++) remove(item.slug, item.weight);
-                      }}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta hover:bg-terracotta/10"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+{[...new Set(items.map((i) => i.slug))].map((slug) => (
+<li key={slug} className="rounded-2xl border border-forest/10 bg-ivory px-4 py-3">
+<p className="text-sm font-bold text-forest">{productName(slug)}</p>
+{items.filter((i) => i.slug === slug).map((item) => (
+<div key={item.weight} className="mt-2 flex items-center justify-between gap-2">
+<span className="text-sm font-semibold text-forest">{item.weight} x{item.qty} = ₹{(PRICE[item.slug]?.[item.weight] ?? 0) * item.qty}</span>
+<div className="flex items-center gap-2">
+<button type="button" aria-label="Decrease quantity" onClick={() => remove(item.slug, item.weight)} className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"><Minus className="h-3.5 w-3.5" /></button>
+<span className="w-5 text-center text-sm font-semibold text-forest">{item.qty}</span>
+<button type="button" aria-label="Increase quantity" onClick={() => add(item.slug, item.weight)} className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/20 text-forest hover:bg-forest/5"><Plus className="h-3.5 w-3.5" /></button>
+<button type="button" aria-label="Remove item" onClick={() => { for (let n = 0; n < item.qty; n++) remove(item.slug, item.weight); }} className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta hover:bg-terracotta/10"><Trash2 className="h-4 w-4" /></button>
+</div>
+</div>
+))}
+</li>
+))}
+</ul>
           )}
 
           {items.length > 0 && status !== 'success' && (
             <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
               <div>
                 <label htmlFor="cart-name" className="text-xs font-semibold text-forest">
-                  Name (optional)
+                  Name *
                 </label>
                 <input
                   id="cart-name"
@@ -191,13 +231,43 @@ export default function CartDrawer() {
                 {errors.address && <p className="mt-1 text-xs text-terracotta">{errors.address}</p>}
               </div>
 
-              {status === 'error' && (
+              <div>
+<label htmlFor="cart-pincode" className="text-xs font-semibold text-forest">Pincode *</label>
+<input id="cart-pincode" value={pincode} onChange={(e) => setPincode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" className="mt-1 w-full rounded-xl border border-forest/20 bg-white px-3 py-2.5 text-sm text-forest outline-none focus:border-forest" placeholder="387001" />
+{errors.pincode && <p className="mt-1 text-xs text-terracotta">{errors.pincode}</p>}
+{pincode.trim().length === 6 && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70</p>}
+{pincode.trim().length === 6 && deliveryCharge === 0 && <p className="mt-2 rounded-xl bg-green-100 px-3 py-2 text-xs font-semibold text-green-800">Free delivery for this pincode</p>}
+</div>
+<div className="rounded-2xl border border-forest/15 bg-ivory px-4 py-3 text-sm text-forest">
+<p className="flex justify-between"><span>Subtotal</span><span>₹{subtotal}</span></p>
+<p className="mt-1 flex justify-between"><span>Delivery</span><span>{pincode.trim().length < 6 ? 'Enter pincode' : deliveryCharge === 0 ? 'Free' : '+₹70'}</span></p>
+{pincode.trim().length === 6 && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70 added</p>}
+<p className="mt-2 flex justify-between border-t border-forest/15 pt-2 font-bold"><span>Total (Cash on Delivery)</span><span>₹{total}</span></p>
+</div>
+{status === 'error' && (
                 <p className="rounded-xl bg-terracotta/10 px-3 py-2 text-xs text-terracotta-dark">
                   Something went wrong sending your order. Please call us instead: +91 94270 82805.
                 </p>
               )}
 
-              <button
+              <div>
+        <div id="order-id-display" className="mb-3 rounded-2xl bg-green-100 px-4 py-3 text-center text-sm font-black text-green-900">Your Order ID will appear here after you place the order</div><label className="text-sm font-bold text-forest">Email *</label>
+        <input type="email" required value={checkoutEmail} onChange={(e) => setCheckoutEmail(e.target.value)} placeholder="you@example.com" className="mt-1 w-full rounded-2xl border border-forest/20 bg-white px-4 py-3 text-sm outline-none focus:border-forest" />
+        <p className="mt-1 text-xs text-forest/60">Your Order ID and order details will be emailed here.</p>
+      </div>
+      <div className="rounded-2xl border-2 border-yellow-400 bg-yellow-100 p-4 text-center">
+        <p className="text-sm font-black text-yellow-900">Packed in transparent polythene</p>
+        <p className="mt-1 text-xs font-semibold text-yellow-800">No printed packing</p>
+      </div>
+      <div className="rounded-2xl border border-forest/15 bg-white p-4">
+        <p className="text-sm font-black text-forest">Receipt</p>
+        <p className="mt-1 text-xs text-forest/60">Receipt is always free. Physical receipt will be visible through the packing.</p>
+        <label className="mt-3 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'none'} onChange={() => setGiftReceipt('none')} />No receipt needed</label>
+        <label className="mt-2 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'digital'} onChange={() => setGiftReceipt('digital')} />Digital receipt - <b className="text-green-700">Free</b><span className="text-forest/60">(will be emailed)</span></label>
+        {giftReceipt === 'digital' && <input type="email" required value={giftEmail} onChange={(e) => setGiftEmail(e.target.value)} placeholder="Email for receipt" className="mt-2 w-full rounded-xl border border-forest/20 px-3 py-2.5 text-sm outline-none focus:border-forest" />}
+        <label className="mt-2 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'physical'} onChange={() => setGiftReceipt('physical')} />Physical receipt - <b className="text-green-700">Free</b><span className="text-forest/60">(printed, inside the packet)</span></label>
+      </div>
+      <button
                 type="submit"
                 disabled={status === 'sending'}
                 className="w-full rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest-dark disabled:opacity-60"

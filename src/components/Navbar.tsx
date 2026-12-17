@@ -56,7 +56,7 @@ export default function Navbar() {
       <header className="sticky top-0 z-50">
         <div className="bg-forest text-white">
           <p className="mx-auto max-w-6xl px-4 py-2 text-center text-[11px] font-medium tracking-[0.18em] uppercase sm:text-xs">
-            Free home delivery in Nadiad city only.
+            Free delivery in hot areas of Nadiad - Vaniawad, Santram and Kishan Samosa Lane.
           </p>
         </div>
 
@@ -229,7 +229,7 @@ function BottomTabBar() {
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-forest/10 bg-ivory/97 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(26,77,46,0.08)] backdrop-blur-sm md:hidden">
+    <div className="fixed inset-x-3 bottom-3 z-50 rounded-full border border-white/50 bg-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
       <div className="grid grid-cols-4">
         {tabs.map((tab) => (
           <button

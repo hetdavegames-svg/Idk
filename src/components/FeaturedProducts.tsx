@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import NotifyMe from '@/components/NotifyMe';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PRODUCTS, WEIGHTS, type Weight } from '@/data/products';
+import { useCart } from '@/context/CartContext';
 
 export default function FeaturedProducts() {
   return (
@@ -39,6 +41,8 @@ export default function FeaturedProducts() {
 
 function ProductCard({ product }: { product: (typeof PRODUCTS)[number] }) {
   const [weight, setWeight] = useState<Weight>('250g');
+  const cart = useCart();
+  const [added, setAdded] = useState(false);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-ivory shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
@@ -78,7 +82,9 @@ function ProductCard({ product }: { product: (typeof PRODUCTS)[number] }) {
           </div>
         </div>
 
-        <p className="mt-3 text-sm font-medium text-turmeric-dark">Price to be updated</p>
+        <p className="mt-3 text-xl font-extrabold tracking-tight text-forest">₹{product.slug === 'sabudana-chakri' ? (weight === '1kg' ? 280 : weight === '500g' ? 140 : 70) : (weight === '1kg' ? 400 : weight === '500g' ? 200 : 100)} for {weight}</p>
+        {product.slug === 'sabudana-chakri' ? <NotifyMe productName={product.name} /> : (<button type="button" onClick={() => { cart.add(product.slug, weight); setAdded(true); window.setTimeout(() => setAdded(false), 2500); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-dark">{added ? "Added ✓" : "Add to Cart"}</button>)}
+        {added && <p className="mt-2 rounded-full bg-green-100 px-3 py-1.5 text-center text-xs font-bold text-green-800">Item successfully added to cart</p>}
         <Link
           to={`/shop?product=${product.slug}`}
           state={{ weight }}
