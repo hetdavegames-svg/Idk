@@ -3,7 +3,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { productName, useCart } from '@/context/CartContext';
 
 // Replace with the Web3Forms access key created for hetdavegames@gmail.com
-const WEB3FORMS_ACCESS_KEY = 'YOUR-WEB3FORMS-ACCESS-KEY';
+const WEB3FORMS_ACCESS_KEY = '03f21a8f-829b-4704-a9a7-0a9e9e2f3cec';
 
 type Errors = { phone?: string; address?: string };
 
