@@ -87,7 +87,7 @@ export default function ProductModal({ product, onClose }: Props) {
           <p className="mt-5 text-sm font-medium text-turmeric-dark">₹{priceFor(product.slug, weight)} for {weight}</p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            {!isInStock(product.slug) ? <NotifyMe productName={product.name} /> : (<button
+            {!isInStock(product.slug) ? <NotifyMe productName={product.name} productSlug={product.slug} /> : (<button
               type="button"
               onClick={() => {
                 cart.add(product.slug, weight);

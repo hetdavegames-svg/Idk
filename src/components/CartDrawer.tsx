@@ -12,8 +12,7 @@ type Errors = { phone?: string; address?: string; pincode?: string };
 export default function CartDrawer() {
   const { items, isOpen, setOpen, add, remove, clear, count } = useCart();
   const [name, setName] = useState('');
-  const [giftReceipt, setGiftReceipt] = useState<'none' | 'digital' | 'physical'>('none');
-  const [giftEmail, setGiftEmail] = useState('');
+  const [giftReceipt] = useState<'none' | 'digital' | 'physical'>('digital');
   const [checkoutEmail, setCheckoutEmail] = useState('');
   const [authEmail, setAuthEmail] = useState('');
   const [step, setStep] = useState(1);
@@ -88,20 +87,6 @@ export default function CartDrawer() {
           },
         }),
       }).catch(() => {});
-      supabase.from('orders').insert({
-        order_id: orderId,
-        customer_name: find(['name']),
-        phone: find(['phone', 'mobile', 'number']),
-        email: checkoutEmail.trim(),
-        address: find(['address', 'area', 'landmark']),
-        pincode: (document.getElementById('cart-pincode') as HTMLInputElement | null)?.value || '',
-        items: details,
-        subtotal: parseInt(lineVal('Subtotal').replace(/[^0-9]/g, '')) || 0,
-        delivery: lineVal('Delivery'),
-        total: parseInt(lineVal('Total (Cash on Delivery)').replace(/[^0-9]/g, '')) || 0,
-        receipt_type: giftReceipt,
-        status: 'pending',
-      }).then(() => {});
 
     };
     btn.addEventListener('click', handler, true);
@@ -155,6 +140,46 @@ export default function CartDrawer() {
     ev.preventDefault();
     if (items.length === 0 || !validate()) return;
     setStatus('sending');
+    const now = new Date();
+    const orderId = 'THK-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    (window as any).__orderId = orderId;
+    const details = items.map((i) => productName(i.slug) + '\n' + i.weight + ' x' + i.qty + ' = Rs ' + ((PRICE[i.slug]?.[i.weight] ?? 0) * i.qty)).join('\n\n');
+    const { error: orderError } = await supabase.from('orders').insert({
+      order_id: orderId,
+      customer_name: name.trim(),
+      phone: phone.trim(),
+      email: (checkoutEmail || authEmail).trim(),
+      address: address.trim(),
+      pincode: pincode.trim(),
+      items: details,
+      subtotal: subtotal,
+      delivery: deliveryCharge === 0 ? 'Free' : '+70',
+      total: total,
+      receipt_type: 'digital',
+      status: 'pending',
+    });
+    if (orderError) { setStatus('error'); alert('Order could not be saved: ' + orderError.message); return; }
+    fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: 'service_xm8l3uq',
+        template_id: 'template_2vm29le',
+        user_id: 'EpLukE1jLuOhArDmk',
+        template_params: {
+          to_email: (checkoutEmail || authEmail).trim(),
+          customer_name: name.trim() || 'Customer',
+          order_id: orderId,
+          order_details: details,
+          subtotal: String(subtotal),
+          delivery: deliveryCharge === 0 ? 'Free' : '+70',
+          total: String(total),
+          receipt_type: 'Digital (Free)',
+          address: address.trim(),
+          phone: phone.trim(),
+        },
+      }),
+    }).catch(() => {});
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -310,11 +335,7 @@ export default function CartDrawer() {
 </div>
 <button type="button" onClick={() => { if (!name.trim()) return alert('Name is compulsory.'); if (phone.replace(/\D/g, '').length !== 10) return alert('Please enter a 10-digit mobile number.'); if (!address.trim()) return alert('Delivery address is compulsory.'); if (pinChecking) return; if (pinBad || !/^[1-8][0-9]{5}$/.test(pincode.trim())) return alert('Please enter a valid Indian pincode.'); setStep(3); }} disabled={pinChecking || (pincode.length === 6 && !pinVerified && !pinBad)} className="w-full rounded-full bg-[#14532d] px-5 py-3 text-sm font-black text-[#fff7e6] disabled:opacity-50">{(pinChecking || (pincode.length === 6 && !pinVerified && !pinBad)) ? 'Verifying pincode...' : 'Continue to Payment →'}</button></div><div className={step === 3 ? "space-y-4" : "hidden"}><div className="rounded-2xl border-2 border-green-700 bg-green-50 p-4"><p className="text-sm font-black text-green-900">💵 Cash on Delivery</p><p className="mt-1 text-xs text-green-800">Pay in cash when your order arrives. No online payment needed.</p></div>      <div className="rounded-2xl border border-forest/15 bg-white p-4">
         <p className="text-sm font-black text-forest">Receipt</p>
-        <p className="mt-1 text-xs text-forest/60">Receipt is always free. Physical receipt will be visible through the packing.</p>
-        <label className="mt-3 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'none'} onChange={() => setGiftReceipt('none')} />No receipt needed</label>
-        <label className="mt-2 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'digital'} onChange={() => setGiftReceipt('digital')} />Digital receipt - <b className="text-green-700">Free</b><span className="text-forest/60">(will be emailed)</span></label>
-        {giftReceipt === 'digital' && <input type="email" required value={giftEmail} onChange={(e) => setGiftEmail(e.target.value)} placeholder="Email for receipt" className="mt-2 w-full rounded-xl border border-forest/20 px-3 py-2.5 text-sm outline-none focus:border-forest" />}
-        <label className="mt-2 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'physical'} onChange={() => setGiftReceipt('physical')} />Physical receipt - <b className="text-green-700">Free</b><span className="text-forest/60">(printed, inside the packet)</span></label>
+        <p className="mt-1 text-xs text-forest/60">Digital receipt will be sent automatically after placing your order.</p>
       </div>
 <div className="flex gap-2"><button type="button" onClick={() => setStep(2)} className="rounded-full border border-forest/25 px-5 py-3 text-sm font-bold text-forest">← Back</button><button type="button" onClick={() => setStep(4)} className="flex-1 rounded-full bg-[#14532d] px-5 py-3 text-sm font-black text-[#fff7e6]">Continue to Summary →</button></div></div><div className={step === 4 ? "space-y-4" : "hidden"}><div className="rounded-2xl border border-forest/15 bg-white p-4 text-sm text-forest space-y-1"><p className="font-black">Deliver to</p><p>{name} • {phone}</p><p className="text-forest/70">{address} - {pincode}</p><p className="text-forest/70">Email: {authEmail}</p><p className="text-forest/70">Payment: Cash on Delivery • Receipt: {giftReceipt}</p></div><button type="button" onClick={() => setStep(3)} className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-bold text-forest">← Back</button><div className="rounded-2xl border border-forest/15 bg-ivory px-4 py-3 text-sm text-forest">
 <p className="flex justify-between"><span>Subtotal</span><span>₹{subtotal}</span></p>

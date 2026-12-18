@@ -105,7 +105,7 @@ function ProductCard({ product, onView }: { product: Product; onView: () => void
               View Details
               <ArrowRight className="h-4 w-4" />
             </button>
-            {!isInStock(product.slug) ? <NotifyMe productName={product.name} /> : (<button
+            {!isInStock(product.slug) ? <NotifyMe productName={product.name} productSlug={product.slug} /> : (<button
               type="button"
               aria-label={`Add ${product.name} (${weight}) to cart`}
               onClick={() => cart.add(product.slug, weight)}

@@ -7,6 +7,8 @@ import CartDrawer from '@/components/CartDrawer';
 import { CartProvider } from '@/context/CartContext';
 import Hero from '@/components/Hero';
 import {  DeliveryChecker, InstallApp } from '@/components/Extras';
+import Account from '@/pages/Account';
+import { Reviews } from '@/components/Phase3';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import DeliveryInfo from '@/components/DeliveryInfo';
@@ -49,13 +51,15 @@ export default function App() {
               <main>
                 <Hero />
                 <DeliveryChecker />
-                <Reorder />
-                <OrderTracking />
+                
+                
                 <InteractiveHome />
                 
       <FeaturedProducts />
                 <WhyChooseUs />
                 <DeliveryInfo />
+                
+                <Reviews />
                 <FAQ />
                 <ContactCTA />
               </main>
@@ -77,7 +81,8 @@ export default function App() {
             </div>
           }
         />
-        <Route path="/admin" element={<div className="min-h-screen bg-ivory font-sans"><Admin /></div>} />
+        <Route path="/account" element={<div className="min-h-screen bg-ivory font-sans"><Navbar /><main><Account /></main><Footer /></div>} />
+        <Route path="/admin" element={<div className="min-h-screen bg-white font-sans"><Admin /></div>} />
         <Route path="*" element={<NotFound />} />
         </Routes>
       <CartDrawer />

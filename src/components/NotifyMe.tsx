@@ -1,5 +1,6 @@
-import { useState } from 'react';
-export default function NotifyMe({ productName }: { productName: string }) {
+import { useEffect, useState } from 'react';
+import { supabase } from '@/supabase';
+export default function NotifyMe({ productName, productSlug }: { productName: string; productSlug?: string }) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -7,11 +8,19 @@ export default function NotifyMe({ productName }: { productName: string }) {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.email) setEmail(data.user.email);
+    });
+  }, []);
   async function submit() {
     if (!/^[0-9]{10}$/.test(phone.trim())) { setError('Enter your 10-digit mobile number.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email address.'); return; }
     if (!consent) { setError('Please tick the checkbox to continue.'); return; }
     setError(''); setSending(true);
+    const slug = productSlug || (productName.toLowerCase().includes('chakri') ? 'sabudana-chakri' : productName.toLowerCase().includes('katri') ? 'potato-katri' : 'potato-chips');
+    const { error: saveError } = await supabase.from('notify_requests').insert({ product_slug: slug, phone: phone.trim(), email: email.trim() || null });
+    if (saveError && saveError.code !== '23505') { setError('Could not save. Please try again.'); setSending(false); return; }
     try {
       const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_key: '03f21a8f-829b-4704-a9a7-0a9e9e2f3cec', subject: 'Notify Me - ' + productName, product: productName, phone: phone.trim(), email: email.trim(), consent: 'Yes, allow emails and WhatsApp messages' }) });
       if (!res.ok) throw new Error('failed');

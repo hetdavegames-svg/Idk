@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Menu, MessageCircle, Phone, ShoppingBag, Store, X } from 'lucide-react';
+import { Home, Languages, Menu, MessageCircle, Phone, ShoppingBag, Store, User, X } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/products';
 import { useCart } from '@/context/CartContext';
 import Logo from '@/components/Logo';
@@ -14,9 +14,31 @@ type NavItem = {
 const NAV_LINKS: NavItem[] = [
   { label: 'Home', to: '/' },
   { label: 'Shop', to: '/shop' },
+  { label: 'Account', to: '/account' },
   { label: 'About', to: '/', hash: 'why-choose-us' },
   { label: 'Contact', to: '/', hash: 'contact' },
 ];
+
+
+function isGujarati() {
+  return document.cookie.includes('googtrans=/en/gu');
+}
+
+function toggleTranslate() {
+  const target = isGujarati() ? '/en/en' : '/en/gu';
+  document.cookie = 'googtrans=' + target + '; path=/';
+  document.cookie = 'googtrans=' + target + '; path=/; domain=' + window.location.hostname;
+  window.location.reload();
+}
+
+function TranslateButton() {
+  return (
+    <button type="button" onClick={toggleTranslate} translate="no" className="notranslate flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-forest/25 px-2.5 text-[11px] font-bold text-forest transition-colors hover:bg-forest/5 sm:px-3 sm:text-xs">
+      <Languages className="h-4 w-4" />
+      {isGujarati() ? 'English' : 'ગુજરાતી'}
+    </button>
+  );
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -64,7 +86,7 @@ export default function Navbar() {
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <Link to="/" className="flex items-center gap-2.5">
               <Logo className="h-10 w-10" />
-              <span className="font-serif text-lg font-semibold tracking-wide text-forest sm:text-xl">
+              <span className="font-serif text-base font-semibold tracking-wide text-forest sm:text-xl">
                 TULSI'S HOME KITCHEN
               </span>
             </Link>
@@ -94,6 +116,7 @@ export default function Navbar() {
                   </Link>
                 )
               )}
+              <TranslateButton />
               <button
                 type="button"
                 aria-label={`Open cart, ${cart.count} items`}
@@ -117,6 +140,7 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-1 md:hidden">
+              <TranslateButton />
               <button
                 type="button"
                 aria-label={`Open cart, ${cart.count} items`}
@@ -215,6 +239,12 @@ function BottomTabBar() {
       onClick: () => cart.setOpen(true),
     },
     {
+      label: 'Account',
+      icon: User,
+      active: location.pathname === '/account',
+      onClick: () => navigate('/account'),
+    },
+    {
       label: 'Contact',
       icon: MessageCircle,
       active: false,
@@ -230,7 +260,7 @@ function BottomTabBar() {
 
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 rounded-full border border-white/50 bg-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {tabs.map((tab) => (
           <button
             key={tab.label}

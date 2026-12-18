@@ -24,9 +24,20 @@
     <meta property="og:image" content="https://bolt.new/static/og_default.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+      <style>
+      .goog-te-banner-frame, .goog-te-gadget { display: none !important; }
+      body { top: 0 !important; }
+    </style>
   </head>
   <body>
+    <div id="google_translate_element" style="display:none"></div>
     <div id="root"></div>
+    <script>
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,gu', autoDisplay: false }, 'google_translate_element');
+      }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

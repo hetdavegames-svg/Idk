@@ -119,7 +119,7 @@ export function OrderTracking() {
         {order && (
           <div className="mx-auto mt-4 max-w-md rounded-3xl bg-ivory p-4 text-left">
             <p className="font-black text-forest">
-              {order.status === 'completed' ? 'Delivered / Completed' : 'Order received, we are preparing it'}
+              {order.status === 'completed' ? 'Delivered' : order.status === 'cancelled' ? 'Cancelled' : order.status === 'out_for_delivery' ? 'Out for delivery' : order.status === 'preparing' ? 'Preparing your order' : 'Order received'}
             </p>
             <pre className="mt-2 whitespace-pre-wrap font-sans text-sm font-bold text-forest">{order.items}</pre>
             <p className="mt-2 font-black text-forest">Total: Rs {order.total}</p>

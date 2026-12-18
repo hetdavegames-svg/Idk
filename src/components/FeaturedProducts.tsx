@@ -84,7 +84,7 @@ function ProductCard({ product }: { product: (typeof PRODUCTS)[number] }) {
         </div>
 
         <p className="mt-3 text-xl font-extrabold tracking-tight text-forest">₹{priceFor(product.slug, weight)} for {weight}</p>
-        {!isInStock(product.slug) ? <NotifyMe productName={product.name} /> : (<button type="button" onClick={() => { cart.add(product.slug, weight); setAdded(true); window.setTimeout(() => setAdded(false), 2500); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-dark">{added ? "Added ✓" : "Add to Cart"}</button>)}
+        {!isInStock(product.slug) ? <NotifyMe productName={product.name} productSlug={product.slug} /> : (<button type="button" onClick={() => { cart.add(product.slug, weight); setAdded(true); window.setTimeout(() => setAdded(false), 2500); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-dark">{added ? "Added ✓" : "Add to Cart"}</button>)}
         {added && <p className="mt-2 rounded-full bg-green-100 px-3 py-1.5 text-center text-xs font-bold text-green-800">Item successfully added to cart</p>}
         <Link
           to={`/shop?product=${product.slug}`}
