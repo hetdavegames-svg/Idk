@@ -1,3 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* BLACK WHITE + CURVE FONT */
+*{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+body{background:#fff!important;color:#111!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-0.04em!important;font-weight:800!important;color:#111!important}
+::selection{background:#111;color:#fff}
+input,textarea,select{accent-color:#111}
+img{filter:contrast(1.05) saturate(1.08)}
+.text-forest{color:#111!important}
+.bg-forest{background:#111!important}
+[class*="border-forest"]{border-color:rgba(0,0,0,.15)!important}
+[class*="bg-[#fff"],[class*="bg-[#fef"],[class*="bg-[#f7"],[class*="bg-[#fa"],[class*="bg-cream"],[class*="bg-amber-50"],[class*="bg-yellow-50"],[class*="bg-orange-50"]{background:#fff!important}
+[class*="text-[#fff"],[class*="text-cream"]{color:#fff!important}
+[class*="bg-green"],[class*="bg-emerald"],[class*="bg-red-5"],[class*="bg-red-6"],[class*="bg-[#14532d]"],[class*="bg-[#25D366]"],[class*="bg-yellow-4"],[class*="bg-amber-4"],[class*="bg-orange-5"],[class*="bg-purple"],[class*="bg-blue"],[class*="bg-pink"]{background:#111!important;color:#fff!important}
+[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-yellow-100"],[class*="bg-orange-100"],[class*="bg-pink-100"]{background:#f4f4f5!important;color:#111!important}
+[class*="text-green"],[class*="text-emerald"],[class*="text-red"],[class*="text-yellow"],[class*="text-amber"],[class*="text-orange"],[class*="text-purple"],[class*="text-blue"],[class*="text-pink"]{color:#111!important}
+[class*="border-green"],[class*="border-red"],[class*="border-yellow"],[class*="border-orange"]{border-color:rgba(0,0,0,.2)!important}
+[class*="bg-gradient"]{background:linear-gradient(135deg,#ffffff,#f4f4f5)!important;color:#111!important}
+[class*="bg-gradient"] h1,[class*="bg-gradient"] h2,[class*="bg-gradient"] p,[class*="bg-gradient"] span{color:#111!important}

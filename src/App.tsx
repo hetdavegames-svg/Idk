@@ -48,6 +48,7 @@ export default function App() {
               <main>
                 <Hero />
                 <InteractiveHome />
+                
       <FeaturedProducts />
                 <WhyChooseUs />
                 <DeliveryInfo />

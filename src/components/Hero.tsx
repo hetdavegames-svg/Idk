@@ -16,7 +16,7 @@ export default function Hero() {
         </span>
 
         <h1 className="font-gujarati-serif text-4xl leading-[120%] font-semibold text-forest sm:text-5xl md:text-6xl">
-          ઘરનો સ્વાદ, હવે તમારા ઘરે.
+          નાસ્તો એવો, ચા પણ શરમાય.
         </h1>
 
         <p className="mt-3 max-w-2xl text-sm leading-[150%] text-forest/60 sm:text-base">

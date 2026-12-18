@@ -11,7 +11,7 @@ export default function ContactCTA() {
 
         <div className="relative">
           <h2 className="font-serif text-3xl leading-[120%] font-semibold text-white sm:text-4xl md:text-5xl">
-            Order on WhatsApp or Call
+            <span style={{ color: "#fff" }}>Order on WhatsApp or Call</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-[150%] text-white/80 sm:text-base">
             Tell us what you would like and we will prepare it fresh and deliver it to your home.

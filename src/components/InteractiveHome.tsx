@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { PRODUCTS } from '@/data/products';
 import { priceFor, isInStock } from '@/data/liveProducts';
-const ITEMS = PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, img: p.image, prices: { '250g': priceFor(p.slug, '250g'), '500g': priceFor(p.slug, '500g'), '1kg': priceFor(p.slug, '1kg') }, stock: isInStock(p.slug) }));
 type W = '250g' | '500g' | '1kg';
 export default function InteractiveHome() {
   const cart = useCart();
+  const ITEMS = PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, img: p.image, prices: { '250g': priceFor(p.slug, '250g'), '500g': priceFor(p.slug, '500g'), '1kg': priceFor(p.slug, '1kg') }, stock: isInStock(p.slug) }));
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [slide, setSlide] = useState(50);
   const [sel, setSel] = useState<Record<string, { w: W; qty: number }>>(() => Object.fromEntries(ITEMS.map((i) => [i.slug, { w: '500g' as W, qty: 0 }])));
@@ -54,18 +54,6 @@ export default function InteractiveHome() {
           ))}
         </div>
         <button disabled={total === 0} onClick={addCombo} className="mt-5 w-full rounded-full bg-forest py-4 font-black text-white disabled:opacity-40">{added ? 'Item successfully added to cart' : `Add Combo to Cart - ₹${total}`}</button>
-      </section>
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <h3 className="text-center text-3xl font-black text-forest">Raw to Crispy</h3>
-        <p className="mt-2 text-center text-sm text-forest/70">Drag the slider</p>
-        <div className="relative mt-6 overflow-hidden rounded-[2rem] shadow-2xl" style={{ aspectRatio: '16/10' }}>
-          <img src="/images/chips.jpeg" alt="Crispy chips" className="absolute inset-0 h-full w-full object-cover" />
-          <img src="/images/rawpotato.jpeg" alt="Raw potato" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: `inset(0 ${100 - slide}% 0 0)` }} />
-          <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white">Before</span>
-          <span className="absolute right-4 top-4 rounded-full bg-terracotta px-3 py-1 text-xs font-bold text-white">After</span>
-          <div className="absolute inset-y-0 w-1 bg-white shadow" style={{ left: `${slide}%` }} />
-          <input type="range" min="0" max="100" value={slide} onChange={(e) => setSlide(Number(e.target.value))} className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
-        </div>
       </section>
     </div>
   );

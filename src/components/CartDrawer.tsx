@@ -88,6 +88,21 @@ export default function CartDrawer() {
           },
         }),
       }).catch(() => {});
+      supabase.from('orders').insert({
+        order_id: orderId,
+        customer_name: find(['name']),
+        phone: find(['phone', 'mobile', 'number']),
+        email: checkoutEmail.trim(),
+        address: find(['address', 'area', 'landmark']),
+        pincode: (document.getElementById('cart-pincode') as HTMLInputElement | null)?.value || '',
+        items: details,
+        subtotal: parseInt(lineVal('Subtotal').replace(/[^0-9]/g, '')) || 0,
+        delivery: lineVal('Delivery'),
+        total: parseInt(lineVal('Total (Cash on Delivery)').replace(/[^0-9]/g, '')) || 0,
+        receipt_type: giftReceipt,
+        status: 'pending',
+      }).then(() => {});
+
     };
     btn.addEventListener('click', handler, true);
     return () => btn.removeEventListener('click', handler, true);
@@ -96,7 +111,20 @@ export default function CartDrawer() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [pincode, setPincode] = useState('');
-  const deliveryCharge = pincode.trim().length === 6 && !['387001','387002'].includes(pincode.trim()) ? 70 : 0;
+  const [pinBad, setPinBad] = useState(false);
+  const [pinChecking, setPinChecking] = useState(false);
+  const [pinVerified, setPinVerified] = useState(false);
+  useEffect(() => {
+    setPinVerified(false); if (!/^[1-8][0-9]{5}$/.test(pincode)) { setPinBad(false); setPinChecking(false); return; } setPinChecking(true);
+    const t = window.setTimeout(() => {
+      fetch('https://api.postalpincode.in/pincode/' + pincode)
+        .then((r) => r.json())
+        .then((d) => { const ok = d && d[0]?.Status === 'Success'; setPinBad(!ok); setPinVerified(!!ok); setPinChecking(false); })
+        .catch(() => { setPinBad(false); setPinVerified(true); setPinChecking(false); });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [pincode]);
+  const deliveryCharge = /^[1-8][0-9]{5}$/.test(pincode.trim()) && !['387001','387002'].includes(pincode.trim()) ? 70 : 0;
   const PRICE = PRICE_MAP;
   const subtotal = items.reduce((sum, i) => sum + (PRICE[i.slug]?.[i.weight] ?? 0) * i.qty, 0);
   const total = subtotal + deliveryCharge;
@@ -118,7 +146,7 @@ export default function CartDrawer() {
     const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
     if (!/^[6-9]\d{9}$/.test(local)) e.phone = 'Enter a valid 10-digit Indian mobile number.';
     if (address.trim().length < 10) e.address = 'Please enter your full delivery address.';
-    if (!/^[0-9]{6}$/.test(pincode.trim())) e.pincode = 'Enter 6-digit pincode.';
+    if (!/^[1-8][0-9]{5}$/.test(pincode.trim())) e.pincode = 'Please enter a valid Indian pincode.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -212,10 +240,13 @@ export default function CartDrawer() {
           )}
 
           {items.length > 0 && status !== 'success' && (
-            <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate><style>{`@keyframes tulsiMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style><div id="tulsi-marquee" className="mb-3 overflow-hidden whitespace-nowrap rounded-full bg-[#14532d] py-2 text-xs font-extrabold tracking-wide text-[#fff7e6]"><div className="inline-block whitespace-nowrap" style={{ animation: 'tulsiMarquee 18s linear infinite' }}>{'Packed in transparent polythene \u2022 No printed packing \u2022 Free receipt \u2022 Cash on Delivery \u2022 '.repeat(4)}</div></div>
-              <div className="flex items-center justify-between text-[11px] font-extrabold">
+            <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate><style>{`@keyframes tulsiMarquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }`}</style><div id="tulsi-marquee" className="mb-3 overflow-hidden whitespace-nowrap rounded-full bg-[#14532d] py-2.5 text-sm font-extrabold tracking-wide text-[#fff7e6]"><div className="inline-block whitespace-nowrap" style={{ animation: 'tulsiMarquee 38s linear infinite', willChange: 'transform' }}>{'Packed in transparent polythene \u2022 No printed packing \u2022 Free receipt \u2022 Cash on Delivery \u2022 '.repeat(4)}</div></div>
+              <div className="flex items-center text-[11px] font-extrabold">
                 {['Login', 'Address', 'Payment', 'Summary'].map((label, i) => (
-                  <span key={label} className={step === i + 1 ? 'rounded-full bg-[#14532d] px-2.5 py-1 text-[#fff7e6]' : step > i + 1 ? 'text-green-700' : 'text-forest/40'}>{i + 1}. {label}{step > i + 1 ? ' ✓' : ''}</span>
+                  <>
+                    <span key={label} className={step === i + 1 ? 'whitespace-nowrap rounded-full bg-black px-2.5 py-1 text-white' : step > i + 1 ? 'whitespace-nowrap text-black' : 'whitespace-nowrap text-black/35'}>{i + 1}. {label}{step > i + 1 ? ' ✓' : ''}</span>
+                    {i < 3 && <span key={label + '-line'} className={'mx-1.5 h-[3px] flex-1 rounded-full transition-colors duration-500 ' + (step > i + 1 ? 'bg-black' : 'bg-black/10')} />}
+                  </>
                 ))}
               </div>
 <div className={step === 1 ? "space-y-4" : "hidden"}>              <div>
@@ -272,11 +303,12 @@ export default function CartDrawer() {
               <div>
 <label htmlFor="cart-pincode" className="text-xs font-semibold text-forest">Pincode *</label>
 <input id="cart-pincode" value={pincode} onChange={(e) => setPincode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" className="mt-1 w-full rounded-xl border border-forest/20 bg-white px-3 py-2.5 text-sm text-forest outline-none focus:border-forest" placeholder="387001" />
-{errors.pincode && <p className="mt-1 text-xs text-terracotta">{errors.pincode}</p>}
-{pincode.trim().length === 6 && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70</p>}
-{pincode.trim().length === 6 && deliveryCharge === 0 && <p className="mt-2 rounded-xl bg-green-100 px-3 py-2 text-xs font-semibold text-green-800">Free delivery for this pincode</p>}
+{errors.pincode && <p className="mt-1 text-xs font-bold text-red-600">{errors.pincode}</p>}
+{(pinBad || (pincode.length === 6 && !/^[1-8][0-9]{5}$/.test(pincode))) && <p className="mt-1 text-xs font-bold text-red-600">Please enter a valid Indian pincode.</p>}
+{!pinBad && /^[1-8][0-9]{5}$/.test(pincode.trim()) && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70</p>}
+{!pinBad && /^[1-8][0-9]{5}$/.test(pincode.trim()) && deliveryCharge === 0 && <p className="mt-2 rounded-xl bg-green-100 px-3 py-2 text-xs font-semibold text-green-800">Free delivery for this pincode</p>}
 </div>
-<button type="button" onClick={() => { if (!name.trim()) return alert('Name is compulsory.'); if (phone.replace(/\D/g, '').length !== 10) return alert('Please enter a 10-digit mobile number.'); if (!address.trim()) return alert('Delivery address is compulsory.'); if (pincode.trim().length !== 6) return alert('Please enter a 6-digit pincode.'); setStep(3); }} className="w-full rounded-full bg-[#14532d] px-5 py-3 text-sm font-black text-[#fff7e6]">Continue to Payment →</button></div><div className={step === 3 ? "space-y-4" : "hidden"}><div className="rounded-2xl border-2 border-green-700 bg-green-50 p-4"><p className="text-sm font-black text-green-900">💵 Cash on Delivery</p><p className="mt-1 text-xs text-green-800">Pay in cash when your order arrives. No online payment needed.</p></div>      <div className="rounded-2xl border border-forest/15 bg-white p-4">
+<button type="button" onClick={() => { if (!name.trim()) return alert('Name is compulsory.'); if (phone.replace(/\D/g, '').length !== 10) return alert('Please enter a 10-digit mobile number.'); if (!address.trim()) return alert('Delivery address is compulsory.'); if (pinChecking) return; if (pinBad || !/^[1-8][0-9]{5}$/.test(pincode.trim())) return alert('Please enter a valid Indian pincode.'); setStep(3); }} disabled={pinChecking || (pincode.length === 6 && !pinVerified && !pinBad)} className="w-full rounded-full bg-[#14532d] px-5 py-3 text-sm font-black text-[#fff7e6] disabled:opacity-50">{(pinChecking || (pincode.length === 6 && !pinVerified && !pinBad)) ? 'Verifying pincode...' : 'Continue to Payment →'}</button></div><div className={step === 3 ? "space-y-4" : "hidden"}><div className="rounded-2xl border-2 border-green-700 bg-green-50 p-4"><p className="text-sm font-black text-green-900">💵 Cash on Delivery</p><p className="mt-1 text-xs text-green-800">Pay in cash when your order arrives. No online payment needed.</p></div>      <div className="rounded-2xl border border-forest/15 bg-white p-4">
         <p className="text-sm font-black text-forest">Receipt</p>
         <p className="mt-1 text-xs text-forest/60">Receipt is always free. Physical receipt will be visible through the packing.</p>
         <label className="mt-3 flex items-center gap-2 text-sm"><input type="radio" name="gift" checked={giftReceipt === 'none'} onChange={() => setGiftReceipt('none')} />No receipt needed</label>
@@ -287,7 +319,7 @@ export default function CartDrawer() {
 <div className="flex gap-2"><button type="button" onClick={() => setStep(2)} className="rounded-full border border-forest/25 px-5 py-3 text-sm font-bold text-forest">← Back</button><button type="button" onClick={() => setStep(4)} className="flex-1 rounded-full bg-[#14532d] px-5 py-3 text-sm font-black text-[#fff7e6]">Continue to Summary →</button></div></div><div className={step === 4 ? "space-y-4" : "hidden"}><div className="rounded-2xl border border-forest/15 bg-white p-4 text-sm text-forest space-y-1"><p className="font-black">Deliver to</p><p>{name} • {phone}</p><p className="text-forest/70">{address} - {pincode}</p><p className="text-forest/70">Email: {authEmail}</p><p className="text-forest/70">Payment: Cash on Delivery • Receipt: {giftReceipt}</p></div><button type="button" onClick={() => setStep(3)} className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-bold text-forest">← Back</button><div className="rounded-2xl border border-forest/15 bg-ivory px-4 py-3 text-sm text-forest">
 <p className="flex justify-between"><span>Subtotal</span><span>₹{subtotal}</span></p>
 <p className="mt-1 flex justify-between"><span>Delivery</span><span>{pincode.trim().length < 6 ? 'Enter pincode' : deliveryCharge === 0 ? 'Free' : '+₹70'}</span></p>
-{pincode.trim().length === 6 && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70 added</p>}
+{!pinBad && /^[1-8][0-9]{5}$/.test(pincode.trim()) && deliveryCharge === 70 && <p className="mt-2 rounded-xl bg-yellow-100 px-3 py-2 text-xs font-semibold text-yellow-800">Warning: Delivery charges +₹70 added</p>}
 <p className="mt-2 flex justify-between border-t border-forest/15 pt-2 font-bold"><span>Total (Cash on Delivery)</span><span>₹{total}</span></p>
 </div>
 {status === 'error' && (

@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { supabase } from '@/supabase';
 import { PRODUCTS, type Weight } from '@/data/products';
 
 export type CartItem = { slug: string; weight: Weight; qty: number };
@@ -16,8 +17,32 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => { try { return JSON.parse(localStorage.getItem('tulsi-cart') || '[]'); } catch { return []; } });
+  const [email, setEmail] = useState('');
+  const loadedFor = useRef('');
   const [isOpen, setOpen] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email || ''));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setEmail(session?.user?.email || ''));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!email || loadedFor.current === email) return;
+    loadedFor.current = email;
+    supabase.from('carts').select('items').eq('email', email).maybeSingle().then(({ data }) => {
+      const server = (data?.items || []) as CartItem[];
+      if (server.length) setItems(server);
+    });
+  }, [email]);
+  useEffect(() => {
+    localStorage.setItem('tulsi-cart', JSON.stringify(items));
+    if (!email) return;
+    const t = window.setTimeout(() => {
+      supabase.from('carts').upsert({ email, items, updated_at: new Date().toISOString() }).then(() => {});
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [items, email]);
 
   const value = useMemo<CartContextValue>(
     () => ({
