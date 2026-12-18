@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar';
 import CartDrawer from '@/components/CartDrawer';
 import { CartProvider } from '@/context/CartContext';
 import Hero from '@/components/Hero';
-import { WhatsAppFloat, DeliveryChecker, InstallApp } from '@/components/Extras';
+import {  DeliveryChecker, InstallApp } from '@/components/Extras';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import DeliveryInfo from '@/components/DeliveryInfo';
@@ -49,6 +49,8 @@ export default function App() {
               <main>
                 <Hero />
                 <DeliveryChecker />
+                <Reorder />
+                <OrderTracking />
                 <InteractiveHome />
                 
       <FeaturedProducts />
@@ -57,7 +59,7 @@ export default function App() {
                 <FAQ />
                 <ContactCTA />
               </main>
-              <WhatsAppFloat />
+              
               <InstallApp />
               <Footer />
             </div>

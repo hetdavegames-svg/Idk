@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export function WhatsAppFloat() {
-  return (
-    <a href="https://wa.me/919427082805?text=Hello%20Tulsi%20Home%20Kitchen%2C%20I%20want%20to%20order" target="_blank" rel="noreferrer"
-      className="fixed bottom-40 right-4 z-40 flex h-12 px-5 items-center justify-center rounded-full bg-[#25D366] text-base font-black text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] md:bottom-6"
-      aria-label="Chat on WhatsApp">WhatsApp</a>
-  );
-}
+
 
 export function DeliveryChecker() {
   const [pin, setPin] = useState('');
@@ -51,7 +45,7 @@ export function InstallApp() {
   if (!prompt) return null;
   return (
     <button onClick={() => { prompt.prompt(); setPrompt(null); }}
-      className="fixed bottom-40 left-4 z-40 rounded-full bg-black px-4 py-2.5 text-sm font-black text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] md:bottom-6">
+      className="fixed bottom-56 left-4 z-40 rounded-full bg-black px-4 py-2.5 text-sm font-black text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] md:bottom-6">
       Install App
     </button>
   );
